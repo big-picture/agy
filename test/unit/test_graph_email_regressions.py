@@ -82,6 +82,7 @@ def test_read_html_can_be_sent_as_converted_plain_text(account, monkeypatch, ope
         )
     )
     monkeypatch.setattr(requests, "post", post)
+    assert email.markdown == "first\n\nsecond"
     if operation == "send":
         account.send_email(email)
         body = post.call_args.kwargs["json"]["message"]["body"]

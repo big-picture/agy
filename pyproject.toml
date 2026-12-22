@@ -60,6 +60,7 @@ dependencies = [
     "requests>=2.31.0",
     "atlassian-python-api>=4.0.0",
     "urllib3>=1.26",
+    "markdownify>=1.2.4,<2",
 ]
 
 [project.optional-dependencies]

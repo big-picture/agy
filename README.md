@@ -759,6 +759,16 @@ edges:
   - continue_processing
 ```
 
+## Reading email as Markdown
+
+Use the read-only `email.markdown` property for analysis, for example
+`extract(input_text=email.markdown, ...)`. It converts available HTML on
+access, preserving table cells and visible link text while omitting link
+targets and images. For plain text it returns `email.text` unchanged.
+If a message has both body formats, the Markdown view uses its HTML
+alternative. Reading the property makes no network requests and leaves
+`email.text`, `email.body_type`, drafts and outgoing messages unchanged.
+
 ## Releasing
 
 To create a new release (bump version, tag, and publish GitHub Release with build artifacts), follow the steps in [docs/dev/RELEASE_STEPS.md](docs/dev/RELEASE_STEPS.md).
