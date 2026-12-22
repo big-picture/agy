@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from .account import EmailAccount
 from .email import Attachment, Email
-from .html_utils import plain_to_html
+from .html_utils import html_body, plain_to_html
 
 if TYPE_CHECKING:
     pass
@@ -206,7 +206,7 @@ class ImapSmtpEmailAccount(EmailAccount):
                             )
                         )
 
-        return Email(
+        result = Email(
             sender=sender_email or from_header,
             recipient=to_header,
             subject=subject,
@@ -219,6 +219,9 @@ class ImapSmtpEmailAccount(EmailAccount):
             account=self,
             _folder=folder,
         )
+        if (html := html_body(msg)) is not None:
+            result._remember_html(html)
+        return result
 
     def get_emails(
         self,

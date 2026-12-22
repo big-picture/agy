@@ -289,10 +289,12 @@ class GraphEmailAccount(EmailAccount):
 
         body_text = ""
         body_type = ""
+        html_source = None
         if msg.get("body"):
             body_content = msg["body"].get("content", "")
             body_type = msg["body"].get("contentType", "")
             if body_type == "html":
+                html_source = body_content
                 body_text = re.sub(r"<[^>]+>", "", body_content)
                 body_type = EmailBodyType.TEXT
             else:
@@ -311,6 +313,8 @@ class GraphEmailAccount(EmailAccount):
             _is_unread=not bool(msg.get("isRead", False)),
             _labels=_as_str_list(msg.get("categories")),
         )
+        if html_source is not None:
+            email._remember_html(html_source)
         return email
 
     def get_emails(

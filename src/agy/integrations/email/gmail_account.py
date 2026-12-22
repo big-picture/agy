@@ -19,6 +19,25 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _html_body(payload: dict) -> str | None:
+    """Read inline HTML from the Gmail payload without fetching attachments."""
+    if payload.get("filename"):
+        return None
+    mime = payload.get("mimeType", "").lower()
+    if mime == "text/html":
+        data = payload.get("body", {}).get("data")
+        if data:
+            try:
+                return base64.urlsafe_b64decode(data).decode("utf-8", errors="replace")
+            except ValueError:
+                return None
+    elif mime.startswith("multipart/"):
+        for part in payload.get("parts", []):
+            if (body := _html_body(part)) is not None:
+                return body
+    return None
+
+
 class GmailEmailAccount(EmailAccount):
     """Gmail-backed email account using OAuth user credentials."""
 
@@ -72,6 +91,10 @@ class GmailEmailAccount(EmailAccount):
             account=self,
             _is_unread="UNREAD" in message.get("labelIds", []),
         )
+        if body_type == "html":
+            email._remember_html(body_text)
+        elif (html := _html_body(message.get("payload", {}))) is not None:
+            email._remember_html(html)
         return email
 
     def get_emails(

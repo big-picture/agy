@@ -64,6 +64,25 @@ class Email:
     _is_unread: bool | None = field(default=None, repr=False)
     _labels: list[str] = field(default_factory=list, repr=False)
 
+    def _remember_html(self, html: str) -> None:
+        # Keep the source out of dataclass fields, equality and serialization.
+        self._markdown_source = (self.text, self.body_type, html)
+
+    @property
+    def markdown(self) -> str:
+        """Read-only analysis view. Plain text passes through unchanged."""
+        source = getattr(self, "_markdown_source", None)
+        if source is not None and source[:2] == (self.text, self.body_type):
+            html = source[2]
+        elif (self.body_type or "").lower() in ("html", "text/html"):
+            html = self.text
+        else:
+            return self.text
+
+        from markdownify import markdownify
+
+        return markdownify(html, table_infer_header=True, strip=["a", "img"]).strip()
+
     def _require_account(self) -> EmailAccount:
         """Raise if no account is bound."""
         if self.account is None:

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 from .account import EmailAccount
 from .email import Attachment, Email
+from .html_utils import html_body
 
 if TYPE_CHECKING:
     pass
@@ -212,6 +213,8 @@ class MockEmailAccount(EmailAccount):
             _labels=labels,
         )
         email_obj._folder = folder
+        if (html := html_body(msg)) is not None:
+            email_obj._remember_html(html)
         return email_obj
 
     def _save_email(self, email_obj: Email, folder: str) -> str:
